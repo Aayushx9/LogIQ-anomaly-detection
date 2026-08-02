@@ -1,1 +1,25 @@
-
+logiq-anomaly-detection/
+├── LogIQ_Anomaly_Detection.ipynb   
+├── README.md                        
+├── requirements.txt                 
+├── .gitignore                       
+├── LICENSE                          
+└── assets/
+    ├── DashboardAnomalyTimeline.png
+    ├── DashboardEmbeddingSpace.png
+    ├── DashboardServiceHealth.png
+    ├── DashboardView1.png
+    ├── DashboardView2.png
+    ├── EmbeddingSpace-PCA.png
+    ├── JSON.png
+    ├── LogAnomalyTimelineO-P.png
+    ├── LogIQ_Config.png
+    ├── LogIQ_Score.png
+    ├── LogIQ_Inference.png
+    ├── LogIQDistribution_and_Severity.png
+    ├── LogOutputTable.png
+    ├── Microservice_Log_Generator_tabel.png
+    ├── PipelineDescription.png
+    ├── PreprocessingPart.png
+    ├── Service-health-Matrix.png
+    └── TrainingAndLossCurve.png
