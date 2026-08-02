@@ -69,7 +69,7 @@ LogIQ Sim  →  LogIQ Stream  →  LogIQ Core  →  LogIQ Score
 
 ## Configuration
 
-![LogIQ Config](assets/LogIQ_Config.png)
+![LogIQ Config](assets/LogIQConfig.png)
 
 ```
 Device       : cuda
@@ -81,7 +81,7 @@ Model        : seq_len=20  hidden=64  emb=32  epochs=30
 
 ## Module 1 — LogIQ Sim (Log Generator)
 
-![Microservice Log Generator](assets/Microservice_Log_Generator_tabel.png)
+![Microservice Log Generator](assets/MicroserviceLogGeneratortabel.png)
 
 Three service profiles with distinct behaviour, cross-service trace propagation, and a reproducible anomaly injection schedule.
 
