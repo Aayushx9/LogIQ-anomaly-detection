@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+env/
+.env/
+.venv/
+
+# Model files
+*.pt
+*.pth
+*.pkl
+*.h5
+*.ckpt
+outputs/
+logs/
+checkpoints/
+logiq_sim_output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Data
+*.csv
+*.ndjson
+data/raw/
