@@ -1,0 +1,14 @@
+{
+  "demo": "deterministic synthetic multi-service logs; reduced LSTM autoencoder",
+  "rows": 900,
+  "windows": 881,
+  "injected_anomaly_windows": 105,
+  "flagged_at_score_50": 400,
+  "roc_auc": 0.9654639175257732,
+  "precision_at_50": 0.26,
+  "recall_at_50": 0.9904761904761905,
+  "training_epochs": 5,
+  "initial_mse": 0.3639309497979971,
+  "final_mse": 0.05804495885968208,
+  "model_scope": "LSTM reconstruction model with normal-only training and 4-signal calibrated score"
+}
