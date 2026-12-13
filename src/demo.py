@@ -16,6 +16,8 @@ def main():
     torch = __import__("torch")
     torch.set_num_threads(2)
     logs = generate_sample_logs(900, seed=42)
+    (root / "data").mkdir(exist_ok=True)
+    logs.to_csv(root / "data" / "sample_logs.csv", index=False)
     sequences, labels, metadata, _ = make_sequences(logs, seq_len=20)
     # A compact one-layer model keeps the CPU demonstration short. The module's
     # defaults retain the original 2-layer, 64-unit encoder/decoder shape.

@@ -1,36 +1,45 @@
-# LogIQ · Log Anomaly Intelligence
+# LogIQ — Log Anomaly Intelligence
 
-LogIQ turns service logs into ordered, fixed-length windows, trains a sequence autoencoder on normal windows, and combines reconstruction error with three context signals for a calibrated review score. The source notebook's central design—multi-service synthetic telemetry, normal-only LSTM autoencoder training, and the four-part score—is retained in reusable Python modules.
+> **Project website: [LogIQ on GitHub Pages](https://aayushx9.github.io/LogIQ-anomaly-detection/)** — verified live (HTTP 200; title matched on 2026-12-12).  
+> Repository: [Aayushx9/LogIQ-anomaly-detection](https://github.com/Aayushx9/LogIQ-anomaly-detection)
 
-**Project site:** `docs/index.html` (not published yet) · **Existing repository:** [Aayushx9/LogIQ-anomaly-detection](https://github.com/Aayushx9/LogIQ-anomaly-detection) · **Colab:** pending update of the existing repository; see `notebooks/demo.ipynb`.
+LogIQ turns service telemetry into overlapping time windows, learns a normal-only LSTM autoencoder, and combines reconstruction error with three contextual signals into a review score. It explores how a compact sequence model can surface unusual behavior in multi-service logs.
 
-![LogIQ LSTM score timeline](assets/plots/logiq-anomaly-timeline.png)
+![LogIQ Gradio application after scoring the sample log CSV](assets/screenshots/interactive-demo.png)
 
-## What runs
+## Features and workflow
 
-- Deterministic multi-service log generator with injected latency, error, and payload bursts.
-- Normal-only min/max scaling and overlapping sequence construction.
-- LSTM encoder/bottleneck/decoder, training loop, reconstruction scoring, and calibrated four-signal `LogIQScorer`.
-- A reduced-size CPU run and CSV/JSON/PNG artifacts.
+- Seeded multi-service log generation with injected latency, error, and payload anomalies.
+- Feature engineering, normal-only scaling, and fixed-length overlapping sequences.
+- LSTM encoder/decoder training and calibrated four-signal scoring.
+- Gradio UI for uploading a structured CSV, choosing a review threshold, and inspecting window scores, severity signals, and a timeline.
+- Reproducible JSON, CSV, and plot artifacts from the command-line demo.
 
-## Reproduce
+The app expects the same columns and value conventions as [`data/sample_logs.csv`](data/sample_logs.csv), including timestamps and service/latency fields. It fits a reduced model against the seeded synthetic normal baseline when the application starts; uploaded logs are then transformed with that fitted scaler.
+
+## Run locally
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m src.demo
+python -m src.demo                 # reproduce the saved experiment
+python -m src.app                  # launch the interactive app at http://127.0.0.1:7860
 python -m pytest -q
 ```
 
-Open `notebooks/demo.ipynb` for the full technical walkthrough. The original authored notebook is preserved beside it as `notebooks/original-LogIQ---Log-anomaly-detector.ipynb`.
+## Notebook
 
-## Sample result and interpretation
+- Walkthrough: [`notebooks/demo.ipynb`](notebooks/demo.ipynb)
+- Authored full reference notebook: [open in Google Colab](https://colab.research.google.com/github/Aayushx9/LogIQ-anomaly-detection/blob/main/notebooks/original-LogIQ---Log-anomaly-detector.ipynb)
 
-The checked-in result was generated from **900 synthetic log records** and a reduced five-epoch LSTM run: 881 windows, 105 windows overlapping an injected anomaly, ROC-AUC **0.965**. At an example score threshold of 50, recall was **0.990** and precision **0.260** (400 windows flagged). That high false-positive burden is visible in the data and is not evidence of production performance. The saved output also includes component and severity distributions. The threshold is a demonstration setting, not an operational recommendation.
+The Colab link targets the existing repository notebook. The Gradio app can also be started in a notebook; a Colab share URL is temporary for that runtime, not permanent hosting.
 
-## Data, limitations, credits
+## Results and evaluation
 
-No real service logs are bundled. The fixture is synthetic, seeded, and labeled by the injection schedule. Anomaly scores need calibration against a service's normal operating distribution, and the compact CPU model is a demonstration rather than a production detector. Original project figures and the notebook are preserved as historical source artifacts. The existing repository identifies this project as Aayush Bharadwaj's work and carries an MIT license; the license is included here.
+The checked-in run used **900 synthetic records**, yielding 881 windows and 105 windows overlapping injected anomalies. The reduced five-epoch LSTM experiment produced ROC-AUC **0.965**. At a demonstration threshold of 50, recall was **0.990** and precision **0.260** (400 windows flagged). The false-positive burden is material; the threshold is not an operational recommendation. Results are reproduced from the seeded simulation, not from production logs.
 
-The website is a static presentation of saved Python outputs; it does not run the model in a browser. GitHub Pages setup is in [`DEPLOYMENT.md`](DEPLOYMENT.md).
+## Limitations, credits, and license
+
+No real service logs are included. Synthetic anomalies and labels come from the injection schedule; real deployments require representative normal data, calibration, and operational validation. The compact CPU model is an educational baseline, not a production detector. The static Pages site presents saved results and does not run Python inference. The project credits Aayush Bharadwaj and retains the repository's MIT license.

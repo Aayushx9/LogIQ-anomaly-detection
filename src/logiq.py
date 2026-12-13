@@ -120,6 +120,35 @@ def make_sequences(logs: pd.DataFrame, seq_len: int = 20) -> tuple[np.ndarray, n
     return np.stack(sequences), np.asarray(labels), pd.DataFrame(meta), scaler
 
 
+def make_inference_sequences(logs: pd.DataFrame, scaler: MinMaxScaler,
+                             seq_len: int = 20) -> tuple[np.ndarray, pd.DataFrame, np.ndarray | None]:
+    """Transform new logs with a fitted training scaler; never refit on the request."""
+    if seq_len < 2 or len(logs) < seq_len:
+        raise ValueError(f"Need at least {seq_len} log rows to form an inference window")
+    frame = logs.copy()
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True, errors="coerce")
+    if frame.timestamp.isna().any():
+        raise ValueError("timestamp contains invalid values")
+    frame = frame.sort_values("timestamp").reset_index(drop=True)
+    frame = prepare_features(frame)
+    scaled = scaler.transform(frame[FEATURES]).astype(np.float32)
+    labels = frame["anomaly_flag"].astype(bool).to_numpy() if "anomaly_flag" in frame else None
+    sequences, metadata = [], []
+    service_map = SERVICE_ID
+    for start in range(len(frame) - seq_len + 1):
+        stop = start + seq_len
+        window = frame.iloc[start:stop]
+        service = str(window.service_name.mode().iloc[0]) if "service_name" in window else "unknown"
+        metadata.append({"window_start": start, "t_start": window.timestamp.iloc[0],
+                         "t_end": window.timestamp.iloc[-1], "service_name": service,
+                         "service_id": service_map.get(service, 0),
+                         "mean_latency": float(window.latency_ms.mean())})
+        sequences.append(scaled[start:stop])
+    window_labels = None if labels is None else np.asarray([
+        bool(labels[start:start + seq_len].any()) for start in range(len(frame) - seq_len + 1)])
+    return np.stack(sequences), pd.DataFrame(metadata), window_labels
+
+
 def score_robust_baseline(logs: pd.DataFrame, window: int = 25) -> pd.DataFrame:
     """A transparent, no-training baseline for inspection; not the LSTM score."""
     frame = prepare_features(logs)
