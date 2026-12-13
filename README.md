@@ -1,21 +1,33 @@
-# LogIQ — Log Anomaly Intelligence
+![LogIQ — observability and sequence intelligence](assets/readme/logiq-banner.svg)
 
-> **Project website: [LogIQ on GitHub Pages](https://aayushx9.github.io/LogIQ-anomaly-detection/)** — verified live (HTTP 200; title matched on 2026-12-12).  
-> Repository: [Aayushx9/LogIQ-anomaly-detection](https://github.com/Aayushx9/LogIQ-anomaly-detection)
+# LogIQ · Log Anomaly Intelligence
 
-LogIQ turns service telemetry into overlapping time windows, learns a normal-only LSTM autoencoder, and combines reconstruction error with three contextual signals into a review score. It explores how a compact sequence model can surface unusual behavior in multi-service logs.
+> **Live project site:** [aayushx9.github.io/LogIQ-anomaly-detection](https://aayushx9.github.io/LogIQ-anomaly-detection/) · **Repository:** [Aayushx9/LogIQ-anomaly-detection](https://github.com/Aayushx9/LogIQ-anomaly-detection)
 
-![LogIQ Gradio application after scoring the sample log CSV](assets/screenshots/interactive-demo.png)
+LogIQ explores anomaly review for multi-service logs. A normal-only LSTM autoencoder reconstructs sliding windows; a calibrated score combines reconstruction error, sequence surprise, temporal drift, and service deviation. The bundled experiment uses generated and explicitly injected events, not production telemetry.
 
-## Features and workflow
+![LogIQ interactive app after scoring the seeded log CSV](assets/screenshots/interactive-demo.png)
 
-- Seeded multi-service log generation with injected latency, error, and payload anomalies.
-- Feature engineering, normal-only scaling, and fixed-length overlapping sequences.
-- LSTM encoder/decoder training and calibrated four-signal scoring.
-- Gradio UI for uploading a structured CSV, choosing a review threshold, and inspecting window scores, severity signals, and a timeline.
-- Reproducible JSON, CSV, and plot artifacts from the command-line demo.
+## How it works
 
-The app expects the same columns and value conventions as [`data/sample_logs.csv`](data/sample_logs.csv), including timestamps and service/latency fields. It fits a reduced model against the seeded synthetic normal baseline when the application starts; uploaded logs are then transformed with that fitted scaler.
+![LogIQ workflow: service records, normal-only windows, LSTM, four signals, review output](assets/readme/logiq-workflow.svg)
+
+- Generate 900 timestamped records for `api-gateway`, `order-processor`, and `data-store`, with seeded latency, error, and payload bursts.
+- Encode five numeric signals; fit `MinMaxScaler` on normal rows only; create 20-record overlapping windows.
+- Train the LSTM autoencoder on normal windows only.
+- Calibrate and combine the four score components; inspect window-level severity and signals.
+
+The component weights are `0.35 / 0.25 / 0.20 / 0.20` for reconstruction, sequence surprise, temporal drift, and service deviation.
+
+## Technology stack
+
+Python, pandas, NumPy, scikit-learn, PyTorch, Matplotlib, and Gradio; the static result viewer uses HTML, CSS, and vanilla JavaScript.
+
+## Results
+
+The checked-in five-epoch reduced-model run produced 881 windows, 105 overlapping injected events, and ROC-AUC **0.965**. At the illustrative score threshold of 50, precision was **0.260** and recall **0.990** (400 windows flagged). The false-positive burden is substantial; this threshold is not an operational recommendation.
+
+![Python-generated LogIQ score timeline](assets/plots/logiq-anomaly-timeline.png)
 
 ## Run locally
 
@@ -24,22 +36,19 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m src.demo                 # reproduce the saved experiment
-python -m src.app                  # launch the interactive app at http://127.0.0.1:7860
+python -m src.demo                 # five-epoch reproducible experiment
+python -m src.app                  # Gradio CSV review at http://127.0.0.1:7860
 python -m pytest -q
 ```
 
+The app fits a compact three-epoch detector on the synthetic baseline at startup. Uploaded CSVs must include the timestamp, latency, status, payload, and log-level fields documented by `data/sample_logs.csv`; real service logs need service-specific calibration.
+
 ## Notebook
 
-- Walkthrough: [`notebooks/demo.ipynb`](notebooks/demo.ipynb)
-- Authored full reference notebook: [open in Google Colab](https://colab.research.google.com/github/Aayushx9/LogIQ-anomaly-detection/blob/main/notebooks/original-LogIQ---Log-anomaly-detector.ipynb)
+- [Project walkthrough](notebooks/demo.ipynb)
+- [Open the reproducible notebook in Colab](https://colab.research.google.com/github/Aayushx9/LogIQ-anomaly-detection/blob/main/notebooks/demo.ipynb)
+- The authored source notebook is preserved as [`notebooks/original-LogIQ---Log-anomaly-detector.ipynb`](notebooks/original-LogIQ---Log-anomaly-detector.ipynb).
 
-The Colab link targets the existing repository notebook. The Gradio app can also be started in a notebook; a Colab share URL is temporary for that runtime, not permanent hosting.
+## Limitations, data, and license
 
-## Results and evaluation
-
-The checked-in run used **900 synthetic records**, yielding 881 windows and 105 windows overlapping injected anomalies. The reduced five-epoch LSTM experiment produced ROC-AUC **0.965**. At a demonstration threshold of 50, recall was **0.990** and precision **0.260** (400 windows flagged). The false-positive burden is material; the threshold is not an operational recommendation. Results are reproduced from the seeded simulation, not from production logs.
-
-## Limitations, credits, and license
-
-No real service logs are included. Synthetic anomalies and labels come from the injection schedule; real deployments require representative normal data, calibration, and operational validation. The compact CPU model is an educational baseline, not a production detector. The static Pages site presents saved results and does not run Python inference. The project credits Aayush Bharadwaj and retains the repository's MIT license.
+All bundled log records and labels are synthetic. The model is a compact demonstration and its score distribution needs validation and recalibration against a service's normal behavior. Static Pages presents saved results; Python runs the model. **Author:** Aayush Bharadwaj. Project code is MIT-licensed as recorded in the repository.

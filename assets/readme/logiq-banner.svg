@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">LogIQ — read the signal inside the noise</title><desc id="desc">A dark observability banner with timestamped service traces, anomaly bursts, and a four-signal score.</desc>
+  <rect width="1200" height="320" fill="#101d24"/><path d="M0 258H1200M0 202H1200M0 146H1200M0 90H1200" stroke="#263a42" stroke-width="1"/>
+  <g opacity=".6" stroke="#324952"><path d="M715 30V285M805 30V285M895 30V285M985 30V285M1075 30V285M1165 30V285"/></g>
+  <text x="64" y="65" fill="#55d6be" font-family="monospace" font-size="12" letter-spacing="4">OBSERVABILITY / SEQUENCE INTELLIGENCE</text>
+  <text x="62" y="151" fill="#edf5ef" font-family="Arial,sans-serif" font-size="68" font-weight="700" letter-spacing="-4">Read the signal</text>
+  <text x="64" y="211" fill="#8fcfc3" font-family="Georgia,serif" font-size="42" font-style="italic">inside the noise.</text>
+  <text x="66" y="267" fill="#9cabb0" font-family="monospace" font-size="12">LSTM AUTOENCODER · FOUR-COMPONENT REVIEW SCORE</text>
+  <path d="M718 209L747 209L758 195L772 226L787 132L801 210L825 210L837 190L850 218L868 204L883 205L895 179L909 224L926 204L947 204L960 92L974 228L991 205L1012 205L1024 190L1043 217L1060 201L1083 201L1099 146L1113 212L1143 212L1167 196L1190 199" fill="none" stroke="#55d6be" stroke-width="3"/>
+  <g fill="#ff806e"><circle cx="787" cy="132" r="5"/><circle cx="960" cy="92" r="5"/><circle cx="1099" cy="146" r="5"/></g>
+  <g font-family="monospace" font-size="10"><text x="720" y="283" fill="#91a4ab">API GATEWAY</text><text x="870" y="283" fill="#91a4ab">ORDER PROCESSOR</text><text x="1054" y="283" fill="#91a4ab">DATA STORE</text></g>
+</svg>
